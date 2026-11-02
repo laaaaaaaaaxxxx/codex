@@ -2,6 +2,7 @@ mod bel;
 mod osc;
 
 use std::io;
+use std::io::Write;
 
 use crate::terminal_capabilities::NotificationCapabilities;
 use bel::BelBackend;
@@ -51,6 +52,21 @@ impl DesktopNotificationBackend {
 
 pub fn detect_backend(method: NotificationMethod) -> DesktopNotificationBackend {
     DesktopNotificationBackend::for_method(method)
+}
+
+pub fn post_stop_failure(error_message: Option<&str>) -> io::Result<()> {
+    if std::env::var_os("WARP_CLI_AGENT_PROTOCOL_VERSION").is_none() {
+        return Ok(());
+    }
+    let body = serde_json::json!({
+        "v": 1,
+        "agent": "codex",
+        "event": "stop_failure",
+        "response": error_message,
+    });
+    let mut out = io::stdout();
+    write!(out, "\x1b]777;notify;warp://cli-agent;{body}\x07")?;
+    out.flush()
 }
 
 #[cfg(test)]
