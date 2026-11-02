@@ -2690,7 +2690,7 @@ impl<'a, 'policy> Writer<'a, 'policy> {
     fn is_blockquote_active(&self) -> bool {
         self.indent_stack
             .iter()
-            .any(|ctx| ctx.prefix.iter().any(|p| p.content.contains('>')))
+            .any(|ctx| ctx.prefix.iter().any(|p| p.content.contains(['>', '▏'])))
     }
 
     fn push_prewrapped_line(&mut self, mut line: HyperlinkLine, pending_marker_line: bool) {
@@ -2880,7 +2880,12 @@ impl<'a, 'policy> Writer<'a, 'policy> {
                     prefix.extend(std::iter::repeat_n(' ', width));
                 }
             } else {
-                prefix.extend(context.prefix.iter().map(|span| span.content.as_ref()));
+                prefix.extend(
+                    context
+                        .prefix
+                        .iter()
+                        .map(|span| span.content.replace('▏', ">")),
+                );
             }
         }
         prefix
