@@ -608,6 +608,14 @@ impl ChatWidget {
             TurnStatus::Failed => {
                 if replay_kind.is_none() {
                     question_drafts = self.take_question_drafts();
+                    let error_message = notification
+                        .turn
+                        .error
+                        .as_ref()
+                        .map(|error| error.message.as_str());
+                    if let Err(err) = crate::notifications::post_stop_failure(error_message) {
+                        tracing::warn!(error = %err, "failed to post Warp stop_failure");
+                    }
                 }
                 self.flush_generated_images(&notification.turn.id);
                 let error = notification
