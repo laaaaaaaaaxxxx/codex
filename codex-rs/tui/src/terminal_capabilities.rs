@@ -395,9 +395,9 @@ pub(crate) fn web_link_display(terminal: &TerminalInfo, term: Option<&str>) -> W
         | TerminalName::WindowsTerminal
         | TerminalName::Konsole
         | TerminalName::GnomeTerminal
-        | TerminalName::Vte => WebLinkDisplay::LabelOnly,
+        | TerminalName::Vte
+        | TerminalName::WarpTerminal => WebLinkDisplay::LabelOnly,
         TerminalName::AppleTerminal
-        | TerminalName::WarpTerminal
         | TerminalName::Dumb
         | TerminalName::Unknown => WebLinkDisplay::WithDestination,
     }
