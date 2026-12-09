@@ -27,6 +27,8 @@ jobs:
           workspaces: codex-rs
           key: ${{ matrix.target }}
       - name: Build codex (${{ matrix.target }})
+        env:
+          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
         run: cargo build --release --bin codex
       - uses: actions/upload-artifact@v4
         with:
