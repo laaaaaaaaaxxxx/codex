@@ -328,7 +328,7 @@ impl HistoryCell for UserHistoryCell {
         if wrapped_images.is_empty() && wrapped_message.is_empty() {
             return Vec::new();
         }
-        let mut lines = vec![HyperlinkLine::new(Line::from("").style(style))];
+        let mut lines = vec![HyperlinkLine::new(Line::from(""))];
         if !wrapped_images.is_empty() {
             lines.extend(prefix_hyperlink_lines(
                 wrapped_images,
@@ -340,7 +340,7 @@ impl HistoryCell for UserHistoryCell {
             }
         }
         lines.extend(wrapped_message);
-        lines.push(HyperlinkLine::new(Line::from("").style(style)));
+        lines.push(HyperlinkLine::new(Line::from("")));
         for source in lines.iter_mut().filter_map(|line| line.source.as_mut()) {
             source.right_reserve = 1;
             source.copy_as_prose |= copy_as_prose;
