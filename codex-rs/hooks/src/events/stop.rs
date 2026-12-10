@@ -9,6 +9,8 @@ use codex_protocol::protocol::HookOutputEntryKind;
 use codex_protocol::protocol::HookRunStatus;
 use codex_protocol::protocol::HookRunSummary;
 use codex_utils_absolute_path::AbsolutePathBuf;
+use schemars::JsonSchema;
+use serde::Serialize;
 use serde_json::Map;
 use serde_json::Value;
 
@@ -23,6 +25,13 @@ use crate::schema::NullableString;
 use crate::schema::StopCommandInput;
 use crate::schema::SubagentStopCommandInput;
 
+#[derive(Debug, Clone, Serialize, JsonSchema)]
+pub struct BackgroundTerminal {
+    pub command: String,
+    /// Null when the shell runs outside this machine.
+    pub os_pid: Option<u32>,
+}
+
 #[derive(Debug, Clone)]
 pub struct StopRequest {
     pub session_id: ThreadId,
@@ -34,6 +43,7 @@ pub struct StopRequest {
     pub request_metadata: Option<Map<String, Value>>,
     pub stop_hook_active: bool,
     pub last_assistant_message: Option<String>,
+    pub background_terminals: Vec<BackgroundTerminal>,
     pub target: StopHookTarget,
 }
 
@@ -148,6 +158,7 @@ pub(crate) async fn run(engine: &ClaudeHooksEngine, request: StopRequest) -> Sto
                 last_assistant_message: NullableString::from_string(
                     request.last_assistant_message.clone(),
                 ),
+                background_terminals: request.background_terminals,
             };
             match serde_json::to_value(input) {
                 Ok(input) => input,

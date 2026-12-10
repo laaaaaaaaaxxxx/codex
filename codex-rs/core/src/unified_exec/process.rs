@@ -208,6 +208,13 @@ impl UnifiedExecProcess {
         }
     }
 
+    pub(super) fn os_pid(&self) -> Option<u32> {
+        match &self.process_handle {
+            ProcessHandle::Local(process_handle) => process_handle.os_pid(),
+            ProcessHandle::ExecServer(_) => None,
+        }
+    }
+
     pub(super) fn exit_code(&self) -> Option<i32> {
         if self.timed_out() {
             return Some(124);

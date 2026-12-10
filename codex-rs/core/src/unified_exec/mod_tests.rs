@@ -347,13 +347,17 @@ async fn unified_exec_persists_across_requests() -> anyhow::Result<()> {
     )
     .await?;
     let process_id = open_shell.process_id.expect("expected process_id");
+    let terminals = session.list_background_terminals().await;
+    let os_pid = terminals[0].os_pid;
+    assert!(os_pid.is_some());
     assert_eq!(
-        session.list_background_terminals().await,
+        terminals,
         vec![BackgroundTerminalInfo {
             item_id: "call".to_string(),
             process_id: process_id.to_string(),
             command: "bash -i".to_string(),
             cwd: cwd.into(),
+            os_pid,
         }]
     );
 

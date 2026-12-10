@@ -2,6 +2,23 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "additionalProperties": false,
   "definitions": {
+    "BackgroundTerminal": {
+      "properties": {
+        "command": {
+          "type": "string"
+        },
+        "os_pid": {
+          "description": "Null when the shell runs outside this machine.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "command"
+      ],
+      "type": "object"
+    },
     "NullableString": {
       "type": [
         "string",
@@ -10,6 +27,13 @@
     }
   },
   "properties": {
+    "background_terminals": {
+      "description": "Codex extension: shells started by this session that are still running.",
+      "items": {
+        "$ref": "#/definitions/BackgroundTerminal"
+      },
+      "type": "array"
+    },
     "cwd": {
       "type": "string"
     },
@@ -48,6 +72,7 @@
     }
   },
   "required": [
+    "background_terminals",
     "cwd",
     "hook_event_name",
     "last_assistant_message",

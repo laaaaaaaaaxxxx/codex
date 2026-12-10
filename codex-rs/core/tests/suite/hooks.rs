@@ -1348,6 +1348,54 @@ async fn async_messaging_hooks_keep_their_legacy_tool_name(
     Ok(())
 }
 
+#[cfg(unix)]
+#[tokio::test]
+async fn stop_hook_receives_running_background_terminals() -> Result<()> {
+    skip_if_no_network!(Ok(()));
+
+    let server = start_mock_server().await;
+    let args = serde_json::json!({ "cmd": "sleep 30", "yield_time_ms": 250 });
+    mount_sse_sequence(
+        &server,
+        vec![
+            sse(vec![
+                ev_response_created("resp-1"),
+                ev_function_call("call-1", "exec_command", &serde_json::to_string(&args)?),
+                ev_completed("resp-1"),
+            ]),
+            sse(vec![
+                ev_response_created("resp-2"),
+                ev_assistant_message("msg-1", "started"),
+                ev_completed("resp-2"),
+            ]),
+        ],
+    )
+    .await;
+
+    let mut builder = test_codex()
+        .with_pre_build_hook(|home| {
+            write_stop_hook(home, &[], /*on_failure*/ None)
+                .expect("failed to write stop hook test fixture");
+        })
+        .with_config(trust_discovered_hooks);
+    let test = builder.build(&server).await?;
+
+    test.submit_turn("start the job").await?;
+
+    let hook_inputs = read_stop_hook_inputs(test.codex_home_path())?;
+    let terminals = hook_inputs[0]["background_terminals"]
+        .as_array()
+        .context("background_terminals array")?;
+    assert_eq!(terminals.len(), 1);
+    assert_eq!(terminals[0]["command"], "sleep 30");
+    let os_pid = terminals[0]["os_pid"].as_u64().context("os_pid")?;
+    let ps = std::process::Command::new("ps")
+        .args(["-o", "args=", "-p", &os_pid.to_string()])
+        .output()?;
+    assert!(String::from_utf8(ps.stdout)?.contains("sleep 30"));
+    Ok(())
+}
+
 #[tokio::test]
 async fn stop_hook_can_block_multiple_times_in_same_turn() -> Result<()> {
     skip_if_no_network!(Ok(()));

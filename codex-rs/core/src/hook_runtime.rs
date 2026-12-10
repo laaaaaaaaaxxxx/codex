@@ -507,6 +507,15 @@ pub(crate) async fn run_turn_stop_hooks(
         request_metadata: (!request_metadata.is_empty()).then_some(request_metadata),
         stop_hook_active,
         last_assistant_message,
+        background_terminals: sess
+            .list_background_terminals()
+            .await
+            .into_iter()
+            .map(|terminal| codex_hooks::BackgroundTerminal {
+                command: terminal.command,
+                os_pid: terminal.os_pid,
+            })
+            .collect(),
         target,
     };
     let executor_hook_sources = step_context.executor_hook_sources.clone();

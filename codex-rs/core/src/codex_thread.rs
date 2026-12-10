@@ -286,6 +286,7 @@ pub struct BackgroundTerminalInfo {
     pub process_id: String,
     pub command: String,
     pub cwd: PathUri,
+    pub os_pid: Option<u32>,
 }
 
 /// Captures client attachment paths before an ordered request enters the session.

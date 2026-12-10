@@ -64,6 +64,10 @@ pub(crate) trait ChildTerminator: Send + Sync {
     }
 
     fn kill(&mut self) -> io::Result<()>;
+
+    fn os_pid(&self) -> Option<u32> {
+        None
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -188,6 +192,11 @@ impl ProcessHandle {
     /// Returns the exit code if known.
     pub fn exit_code(&self) -> Option<i32> {
         self.exit_code.get().copied()
+    }
+
+    /// Returns the operating system's process ID while this handle owns a local child.
+    pub fn os_pid(&self) -> Option<u32> {
+        self.killer.lock().ok()?.as_ref()?.os_pid()
     }
 
     /// Resize the PTY in character cells.

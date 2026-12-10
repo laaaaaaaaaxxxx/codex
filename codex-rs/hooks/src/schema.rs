@@ -13,6 +13,7 @@ use std::path::Path;
 use std::path::PathBuf;
 
 use crate::events::common::SubagentHookContext;
+use crate::events::stop::BackgroundTerminal;
 
 const GENERATED_DIR: &str = "generated";
 const MODEL_REQUEST_INPUT_FIXTURE: &str = "model-request.command.input.schema.json";
@@ -625,6 +626,8 @@ pub(crate) struct StopCommandInput {
     pub permission_mode: String,
     pub stop_hook_active: bool,
     pub last_assistant_message: NullableString,
+    /// Codex extension: shells started by this session that are still running.
+    pub background_terminals: Vec<BackgroundTerminal>,
 }
 
 #[derive(Debug, Clone, Serialize, JsonSchema)]

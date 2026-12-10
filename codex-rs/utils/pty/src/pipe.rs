@@ -49,6 +49,11 @@ impl ChildTerminator for PipeChildTerminator {
         crate::process_group::terminate_process_group(self.process_group_id).unwrap_or(false)
     }
 
+    #[cfg(unix)]
+    fn os_pid(&self) -> Option<u32> {
+        Some(self.process_group_id)
+    }
+
     fn signal(&mut self, signal: ProcessSignal) -> io::Result<()> {
         match signal {
             ProcessSignal::Interrupt => {
