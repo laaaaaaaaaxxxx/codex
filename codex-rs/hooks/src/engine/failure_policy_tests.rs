@@ -247,6 +247,7 @@ async fn run(engine: &ClaudeHooksEngine, event: HookEventName) -> (bool, Vec<Hoo
                     request_metadata: None,
                     stop_hook_active: false,
                     last_assistant_message: None,
+                    background_terminals: Vec::new(),
                     target,
                 })
                 .await;
