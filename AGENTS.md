@@ -11,11 +11,10 @@ oss:自构建
   - fork 的工程进展不推导 Codex 的主力身份。
 
 oss:分支
-- What:
-  - 镜像分支为 `main`，补丁分支为 `custom`。
 - Rules:
   - 同步基线为上游 release tag，不是上游主线头。
   - 重挂时跳过旧 release tag 自身的发版提交——它只改 `codex-rs/Cargo.toml` 的版本号、不在新 tag 的祖先链上，被重放即与新版本号冲突。
+  - 重挂结果以 `--force-with-lease` 整体替换 `main`，不经 `wt merge` 压成一笔。
 
 oss:release
 - What:
