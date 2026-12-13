@@ -34,6 +34,7 @@ oss:release
   - run `48247621019`（0.175.0，`macos-26`）：拉 `rusty_v8` 的 `buildtools` 子模块时 libgit2 四次 SecureTransport 断连，17 分钟 exit 101；上游 `rust-release.yml` 以 `CARGO_NET_GIT_FETCH_WITH_CLI` 解同一问题。
   - run `48251065625`（0.175.0，`macos-26`，git CLI 拉取，冷缓存）：macOS 07:19:50Z → 10:44:22Z 成功；Linux 编到 `codex-tui` 时 runner shutdown，exit 143。
   - run `48495224165`（0.175.0，`macos-26`，缓存命中）：macOS 07:23:32Z → 11:00:25Z 成功，比上一次冷缓存还慢 12 分钟。
+  - run `48984439763`（0.177.3，`macos-26`）：macOS 14:16:36Z → 17:46:39Z 成功；Linux 编到 `codex-tui` 时 runner shutdown，exit 143。
   - [[MiniPC]] 同一份代码冷编 Linux 版：上游发版设置 18 分 32 秒，关掉 LTO 与调试信息 13 分 36 秒；慢在免费 Mac 机器，不在编译设置。
 - 否定方案:
   - human: 改在本机 Mac 上编——那就忍着吧
@@ -44,6 +45,7 @@ oss:release
 - Rules:
   - 开发验证机为 [[MiniPC]]。
   - 构建优化只能由同条件对照支持，不能拿不同缓存状态推导收益。
+  - fork 只启用 `build-codex` 与 `rerun-unacquired`；重挂带进的上游新 workflow 当场停用。
 
 oss:换装
 - When:
