@@ -60,7 +60,7 @@ oss:本地兼容
 - When:
   - x86_64 Linux 需要构建 `codex-code-mode-host` 时。
 - What:
-  - MiniPC 本地去掉 `v8_enable_sandbox`；该差异不属于远端 `custom`。
+  - MiniPC 本地去掉 `v8_enable_sandbox`；该差异不属于远端 `main`。
 - Why:
   - rusty_v8 没有对应 sandbox 预编译库，保留 feature 时 host 无法完成构建。
 - 取舍:
