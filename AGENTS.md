@@ -36,12 +36,13 @@ oss:release
   - run `48495224165`（0.175.0，`macos-26`，缓存命中）：macOS 07:23:32Z → 11:00:25Z 成功，比上一次冷缓存还慢 12 分钟。
   - run `48984439763`（0.177.3，`macos-26`）：macOS 14:16:36Z → 17:46:39Z 成功；Linux 编到 `codex-tui` 时 runner shutdown，exit 143。
   - [[MiniPC]] 同一份代码冷编 Linux 版：上游发版设置 18 分 32 秒，关掉 LTO 与调试信息 13 分 36 秒；慢在免费 Mac 机器，不在编译设置。
+  - [[MiniPC]] 按 Linux runner 预算（4 核、14.5G、无 swap）冷编 0.177.3：默认并发下 `codex-core`、`codex-app-server`、`codex-tui`、`codex-exec` 同编，合计约 23 GB；`--jobs 3` 在同一处 OOM；`--jobs 2` 48 分 42 秒编完，峰值 12.8 GB。
 - 否定方案:
   - human: 改在本机 Mac 上编——那就忍着吧
 - How:
   - `workflow_dispatch` → 读取 `rust-toolchain.toml`、由 `Swatinem/rust-cache` 恢复 cache、执行 `cargo build --release --bin codex`、上传 artifact。
   - `macos-26` → 产出 `aarch64-apple-darwin`。
-  - `ubuntu-latest` → 产出 `x86_64-unknown-linux-gnu`。
+  - `ubuntu-latest` 限 `--jobs 2` → 产出 `x86_64-unknown-linux-gnu`。
 - Rules:
   - 开发验证机为 [[MiniPC]]。
   - 构建优化只能由同条件对照支持，不能拿不同缓存状态推导收益。
