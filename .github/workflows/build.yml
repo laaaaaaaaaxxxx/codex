@@ -15,6 +15,7 @@ jobs:
             target: aarch64-apple-darwin
           - runner: ubuntu-latest
             target: x86_64-unknown-linux-gnu
+            jobs: 2
     defaults:
       run:
         working-directory: codex-rs
@@ -29,7 +30,7 @@ jobs:
       - name: Build codex (${{ matrix.target }})
         env:
           CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-        run: cargo build --release --bin codex
+        run: cargo build --release --bin codex ${{ matrix.jobs && format('--jobs {0}', matrix.jobs) || '' }}
       - uses: actions/upload-artifact@v4
         with:
           name: codex-${{ matrix.target }}
