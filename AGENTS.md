@@ -56,7 +56,7 @@ oss:换装
 - Why:
   - `code_mode_host` 自 0.149.0 即 `Stage::Stable` 且默认开启，`exec` 工具经该 host 执行；host 落后则每一次工具调用失败。
 - Rules:
-  - host 取官方发行版预编译产物——长驻补丁只在 `tui` 与 `ext/web-search`，host 无 fork 改动。
+  - host 取官方发行版预编译产物——host 的运行时依赖里只有 `utils/pty` 有补丁，只加了取进程号的函数，host 用不到。
   - `build.yml` 只出 `--bin codex`，产线不含 host；换装必须成对，不能只跟着 CI 产物走。
 
 oss:本地兼容
