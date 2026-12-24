@@ -898,6 +898,12 @@ fn render_decision_for_unmatched_command_for_platform(
     {
         return match approval_policy {
             AskForApproval::Never => Decision::Forbidden,
+            AskForApproval::Granular(config)
+                if !config.sandbox_approval
+                    && file_system_sandbox_policy.kind == FileSystemSandboxKind::Unrestricted =>
+            {
+                Decision::Allow
+            }
             AskForApproval::OnRequest
             | AskForApproval::UnlessTrusted
             | AskForApproval::Granular(_) => Decision::Prompt,

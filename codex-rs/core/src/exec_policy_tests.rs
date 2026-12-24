@@ -2176,6 +2176,40 @@ async fn dangerous_rm_rf_requires_approval_in_danger_full_access() {
     .await;
 }
 
+#[test_case::test_case(false, true; "sandbox_approval_off_runs")]
+#[test_case::test_case(true, false; "sandbox_approval_on_prompts")]
+#[tokio::test]
+async fn granular_forced_rm_in_danger_full_access(sandbox_approval: bool, runs: bool) {
+    for script in [
+        "git --version && rm -f '/tmp/x/a' && rmdir '/tmp/x'",
+        "d=/tmp/x; trap 'rm -f \"$d/a\"' EXIT; rm -f \"$d/b\" 2>/dev/null",
+    ] {
+        let requirement = ExecPolicyManager::default()
+            .create_exec_approval_requirement_for_command(ExecApprovalRequest {
+                command: &vec_str(&["bash", "-lc", script]),
+                approval_policy: AskForApproval::Granular(GranularApprovalConfig {
+                    sandbox_approval,
+                    rules: true,
+                    skill_approval: true,
+                    request_permissions: true,
+                    mcp_elicitations: true,
+                }),
+                permission_profile: PermissionProfile::Disabled,
+                environment_policy: None,
+                windows_sandbox_level: WindowsSandboxLevel::Disabled,
+                sandbox_permissions: SandboxPermissions::UseDefault,
+                prefix_rule: None,
+                allow_prefix_rules: AllowPrefixRules::Honor,
+            })
+            .await;
+        assert_eq!(
+            matches!(requirement, ExecApprovalRequirement::Skip { .. }),
+            runs,
+            "{script}: {requirement:?}"
+        );
+    }
+}
+
 #[tokio::test]
 async fn dangerous_rm_rf_in_shell_loop_requires_approval_in_danger_full_access() {
     let command = vec_str(&[
