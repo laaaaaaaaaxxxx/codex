@@ -19,9 +19,10 @@
 `~/.codex/model_catalog.json` 与 `prompts/`（仅在重挂同步目录、增删或审定模型提示词时读取 `prompts/<slug>.md`；普通源码改动不读）：
 - 目录取本账号凭据拉的 `https://chatgpt.com/backend-api/codex/models?client_version=<版本>` 响应（冻结目录，重挂或需新模型时重拉覆盖；三位各存一份）。
 - `prompts/<slug>.md` 有对应文件的条目，`base_instructions` 与 `model_messages.instructions_template` 均换为该文件原文；全模型 `experimental_supported_tools` 剔除 `send_user_message_async`、`request_user_input_async`、`send_message_to_user_async`。
+- `prompts/uncensored.md` 为 `~/.codex/model_catalog_uncensored.json` 全条目共用底稿（每条前置 `You are powered by the model <slug> (provider: openuncensored).`，不套上游对账约束）。
 - 上游原段只做整段删减（不改写、不合并、不调序），段内含冲突条目则整段不收；新增仅限 Human 审定的独立段落。
 - `must never`：重构原提示词（会断上游对账）；跨模型混用段落；在 `config.toml`、profile 或 `-c` 写 `model_instructions_file`（不分模型全量覆盖）；往 fork 加拦 `model_messages` 补丁（`model_catalog_json` 已达成且更严）。
 
-`codex-bridge`（仅涉 CLI Proxy 入口或 `hooks.json` 变动时触发）：
-- Warp 使用 `codex-bridge` 身份（`CODEX_HOME=~/.codex-bridge`，`-p cli_proxy`）；配置只改 `~/.codex`，经软链同步生效。
+`codex-bridge`（仅涉非官方 profile 入口或 `hooks.json` 变动时触发）：
+- Warp 使用 `codex-bridge` 身份（`CODEX_HOME=~/.codex-bridge`，默认 `-p cli_proxy`，支持透传 `-p <profile>`）；配置（含 `<profile>.config.toml`）只改 `~/.codex`，经软链同步生效。
 - `hooks.json` 新增或改动后，须在 `~/.codex/config.toml` 为 `<HOME>/.codex-bridge/hooks.json:<事件>:<组>:<序>`（须绝对路径，不展开 `~`）补同 hash 的 `hooks.state` 信任记录。
