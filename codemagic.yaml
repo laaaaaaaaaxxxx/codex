@@ -1,0 +1,20 @@
+# guard: 步骤与 .github/workflows/build.yml 一致，改一处要同改另一处
+workflows:
+  build-codex:
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: latest
+      vars:
+        CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+    scripts:
+      - name: Rust 工具链（版本由 rust-toolchain.toml 锁定）
+        script: |
+          command -v rustup || curl -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none
+          echo "PATH=$HOME/.cargo/bin:$PATH" >> "$CM_ENV"
+      - name: 构建
+        script: |
+          cd codex-rs
+          cargo build --release --bin codex
+    artifacts:
+      - codex-rs/target/release/codex

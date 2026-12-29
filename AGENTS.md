@@ -3,6 +3,7 @@
 - 同步基线为上游 release tag，非主线头；重挂跳过旧 tag 自身发版提交（否则与新 `Cargo.toml` 版本冲突）；结果以 `--force-with-lease` 整体替换 `main`，不经 `wt merge` 压笔。
 - 不在本机 Mac 编译，开发验证机为 `MiniPC`；构建优化只认同条件对照（冷/热缓存不可混比）。
 - fork 只启用 `build-codex` 与 `rerun-unacquired`；重挂带进的上游新 workflow 当场停用。
+- 出 macOS 版手动触发 `build-codex`，`mac` 选机器：等得起用 `macos-26`（免费），等不及按 [[github_actions]] E-02 的顺序选（每月有免费额度）。
 - 换装 `codex` 必同版本换 `codex-code-mode-host`（落版则 `exec` 全挂）；host 取官方预编译版（本仓补丁仅涉 `utils/pty` 进程号，host 无关）。
 - MiniPC 构建 Linux host 时本地去 `v8_enable_sandbox`（缺预编译库，撤掉 JS 沙箱边界），严禁合入远端 `main` 或列入 CI 能力；denoland 发布 `x86_64-unknown-linux-gnu` sandbox 预编译库时失效。
 - fork 工程进展不推导 Codex 的主力身份。
